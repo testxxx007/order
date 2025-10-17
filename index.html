@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ကြေးမုံရတနာ - Restaurant Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #333;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #f06595 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 38px;
+            margin-bottom: 12px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 110px;
+            z-index: 99;
+            overflow-x: auto;
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(255, 107, 107, 0.1);
+        }
+
+        .nav-items {
+            display: flex;
+            padding: 15px 20px;
+            gap: 12px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #333;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+
+        .nav-item:hover::before {
+            left: 0;
+        }
+
+        .nav-item:hover {
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            border-color: #ff6b6b;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+            border-color: #ff6b6b;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            padding: 25px;
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            max-width: 1400px;
+            margin: 25px auto;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-tab {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .category-tab:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            border-color: #ff6b6b;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transform: scale(1.05);
+        }
+
+        .menu-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, #ff6b6b, #f06595, #ff6b6b);
+            border-radius: 25px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .menu-card:hover::before {
+            opacity: 1;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 107, 107, 0.4);
+        }
+
+        .menu-card-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+        }
+
+        .menu-card-content {
+            padding: 28px;
+        }
+
+        .menu-card-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .menu-card-description {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .menu-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .menu-card-price {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-to-cart-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .add-to-cart-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 35px rgba(255, 107, 107, 0.5);
+        }
+
+        .add-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+
+        .cart-badge {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.5);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            border: 4px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 10px 40px rgba(255, 107, 107, 0.5);
+            }
+            50% {
+                box-shadow: 0 15px 50px rgba(255, 107, 107, 0.7);
+            }
+        }
+
+        .cart-badge:hover {
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 15px 50px rgba(255, 107, 107, 0.6);
+        }
+
+        .cart-badge.empty {
+            display: none;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .contact-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .contact-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+            border-left: 6px solid #ff6b6b;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(255, 107, 107, 0.3);
+        }
+
+        .contact-card h2 {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            margin-bottom: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .contact-item:hover {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .contact-item:hover .contact-info h3,
+        .contact-item:hover .contact-info p {
+            color: white;
+        }
+
+        .contact-icon {
+            font-size: 40px;
+            min-width: 55px;
+            transition: transform 0.3s ease;
+        }
+
+        .contact-item:hover .contact-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .contact-info h3 {
+            font-size: 18px;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+            transition: color 0.3s;
+            font-weight: 700;
+        }
+
+        .contact-info p {
+            font-size: 16px;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .blog-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 107, 107, 0.4);
+            border-color: #ff6b6b;
+        }
+
+        .blog-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
+        }
+
+        .blog-content {
+            padding: 28px;
+        }
+
+        .blog-date {
+            color: #ff6b6b;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .blog-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .blog-excerpt {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .modal-overlay, .cart-modal, .checkout-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active, .cart-modal.active, .checkout-modal.active {
+            display: flex;
+        }
+
+        .cart-content, .checkout-content {
+            background: white;
+            border-radius: 25px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(60px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .cart-header, .checkout-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .cart-header h2, .checkout-header h2 {
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .close-cart-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-cart-btn:hover {
+            transform: rotate(90deg) scale(1.2);
+            background: white;
+            color: #ff6b6b;
+        }
+
+        .cart-items {
+            padding: 30px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .cart-item:hover {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            transform: translateX(8px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .cart-item:hover .cart-item-name,
+        .cart-item:hover .cart-item-price,
+        .cart-item:hover .qty-display {
+            color: white;
+        }
+
+        .cart-item-image {
+            width: 90px;
+            height: 90px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .cart-item-price {
+            font-size: 16px;
+            color: #ff6b6b;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .qty-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .qty-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 18px rgba(255, 107, 107, 0.4);
+        }
+
+        .qty-display {
+            font-weight: 800;
+            font-size: 16px;
+            min-width: 35px;
+            text-align: center;
+            color: #1a1a2e;
+            transition: color 0.3s;
+        }
+
+        .remove-item-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            margin-left: auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .remove-item-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 18px rgba(255, 107, 107, 0.4);
+        }
+
+        .cart-summary {
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 3px solid #ff6b6b;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+        }
+
+        .checkout-btn, .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .checkout-btn:hover, .submit-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.5);
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 70px 20px;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .checkout-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: #1a1a2e;
+            font-size: 16px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+        }
+
+        .invoice {
+            background: white;
+            border-radius: 25px;
+            padding: 45px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 4px solid #ff6b6b;
+        }
+
+        .invoice-header h1 {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .invoice-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .invoice-info-label {
+            font-weight: 800;
+            color: #ff6b6b;
+        }
+
+        .invoice-info-value {
+            color: #1a1a2e;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .invoice-items {
+            margin-bottom: 35px;
+        }
+
+        .invoice-items h3 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .invoice-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .invoice-total {
+            padding: 30px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            border-radius: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .invoice-total-amount {
+            font-size: 42px;
+            font-weight: 900;
+        }
+
+        .invoice-footer {
+            text-align: center;
+            color: #666;
+            font-size: 15px;
+            padding-top: 30px;
+            border-top: 3px dashed #e9ecef;
+        }
+
+        .invoice-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .invoice-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .invoice-btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .invoice-btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.5);
+        }
+
+        .invoice-btn-secondary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #1a1a2e;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .invoice-btn-secondary:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateY(-4px);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .invoice-actions {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-grid, .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .invoice {
+                padding: 25px;
+            }
+
+            .cart-badge {
+                width: 70px;
+                height: 70px;
+                bottom: 30px;
+                right: 30px;
+            }
+
+            .nav-items, .category-tabs {
+                padding: 12px 15px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff6b6b 0%, #f06595 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #f06595 0%, #ff6b6b 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 id="restaurantName">ကြေးမုံရတနာ</h1>
+        <p id="restaurantTagline">အရသာရှိသော အလွန်ကောင်းမွန်သည့် ချက်ပြုတ်မှုများ</p>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-items">
+            <button class="nav-item active" onclick="showPage('menu')">🍽️ မီနူး</button>
+            <button class="nav-item" onclick="showPage('contact')">📞 ဆက်သွယ်ရန်</button>
+            <button class="nav-item" onclick="showPage('blog')">📰 သတင်းများ</button>
+        </div>
+    </div>
+
+    <div id="menuPage" class="page active">
+        <div class="category-tabs" id="categoryTabs">
+            <button class="category-tab active" onclick="filterCategory('all')">🍽️ အားလုံး</button>
+            <button class="category-tab" onclick="filterCategory('rice')">🍚 ထမင်း</button>
+            <button class="category-tab" onclick="filterCategory('curry')">🍛 ကယ်ရီ</button>
+            <button class="category-tab" onclick="filterCategory('snacks')">🍪 အစားအစာ</button>
+        </div>
+        <div class="menu-container">
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+    </div>
+
+    <div id="contactPage" class="page">
+        <div class="contact-container">
+            <div class="contact-card">
+                <h2>📍 ကြေးမုံရတနာ</h2>
+                <div class="contact-item">
+                    <div class="contact-icon">🏪</div>
+                    <div class="contact-info">
+                        <h3 id="displayName">ကြေးမုံရတနာ</h3>
+                        <p id="displayOwner">ပိုင်ခွင့်သူ: အစ်ကို</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div class="contact-info">
+                        <h3>လိပ်စာ</h3>
+                        <p id="displayAddress">လူအဆင်ပြေ အလယ်ဗဟို</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <div class="contact-info">
+                        <h3>ဖုန်းနံပါတ်</h3>
+                        <p id="displayPhone">09-123456789</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-card">
+                <h2>🌐 Social Media</h2>
+                <div class="contact-item" onclick="openLink('telegram')">
+                    <div class="contact-icon">✈️</div>
+                    <div class="contact-info">
+                        <h3>Telegram</h3>
+                        <p id="displayTelegram">@restaurant_mm</p>
+                    </div>
+                </div>
+                <div class="contact-item" onclick="openLink('facebook')">
+                    <div class="contact-icon">👥</div>
+                    <div class="contact-info">
+                        <h3>Facebook</h3>
+                        <p id="displayFacebook">facebook.com/restaurant</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="blogPage" class="page">
+        <h2 style="color: white; text-align: center; margin: 35px 0 25px; font-size: 32px; font-weight: 900; text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);">📰 သတင်းများနှင့် အသိပေးချက်များ</h2>
+        <div class="blog-grid" id="blogGrid"></div>
+    </div>
+
+    <div class="cart-badge empty" id="cartBadge" onclick="openCart()">
+        <div style="font-size: 32px;">🛒</div>
+        <div style="font-size: 16px; font-weight: bold;" id="cartCount">0</div>
+    </div>
+
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>🛒 ကျွန်တော်၏ အော်ဒါ</h2>
+                <button class="close-cart-btn" onclick="closeCart()">×</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-summary" id="cartSummary" style="display: none;">
+                <div class="cart-total">
+                    <span>စုစုပေါင်း:</span>
+                    <span id="cartTotal">0¥</span>
+                </div>
+                <button class="checkout-btn" onclick="showCheckoutForm()">💳 မှာယူရန်</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-modal" id="checkoutModal">
+        <div class="checkout-content">
+            <div class="checkout-header">
+                <h2>📝 မှာယူမှုအချက်အလက်</h2>
+                <button class="close-cart-btn" onclick="closeCheckout()">×</button>
+            </div>
+            <div class="checkout-body">
+                <div class="form-group">
+                    <label>📱 Telegram Username</label>
+                    <input type="text" id="checkoutTelegram" placeholder="@your_username">
+                </div>
+                <div class="form-group">
+                    <label>📍 ပို့ဆောင်ရန်လိပ်စာ</label>
+                    <textarea id="checkoutAddress" rows="3" placeholder="သင်၏ လိပ်စာကို အသေးစိတ်ရေးသားပါ"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>⏰ ပို့ဆောင်ရန်အချိန်</label>
+                    <select id="checkoutTime">
+                        <option value="">အချိန်ရွေးချယ်ပါ</option>
+                        <option value="9:00 AM - 10:00 AM">9:00 AM - 10:00 AM</option>
+                        <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                        <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                        <option value="12:00 PM - 1:00 PM">12:00 PM - 1:00 PM</option>
+                        <option value="1:00 PM - 2:00 PM">1:00 PM - 2:00 PM</option>
+                        <option value="2:00 PM - 3:00 PM">2:00 PM - 3:00 PM</option>
+                        <option value="3:00 PM - 4:00 PM">3:00 PM - 4:00 PM</option>
+                        <option value="4:00 PM - 5:00 PM">4:00 PM - 5:00 PM</option>
+                        <option value="5:00 PM - 6:00 PM">5:00 PM - 6:00 PM</option>
+                        <option value="6:00 PM - 7:00 PM">6:00 PM - 7:00 PM</option>
+                        <option value="7:00 PM - 8:00 PM">7:00 PM - 8:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📝 မှတ်ချက်</label>
+                    <textarea id="checkoutNote" rows="3" placeholder="အထူးတောင်းဆိုချက်များ (ရွေးချယ်ခွင့်ရှိ)"></textarea>
+                </div>
+                <button class="submit-btn" onclick="confirmOrder()">✅ မှာယူမှု အတည်ပြုရန်</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-modal" id="invoiceModal">
+        <div class="checkout-content">
+            <div class="invoice" id="invoiceContent">
+                <div class="invoice-header">
+                    <h1>🧾 လက်ခံပြေစာ</h1>
+                    <p style="color: #999; margin-top: 10px; font-weight: 600;" id="invoiceDate"></p>
+                </div>
+
+                <div class="invoice-info">
+                    <div class="invoice-info-item">
+                        <span class="invoice-info-label">📱 Telegram:</span>
+                        <span class="invoice-info-value" id="invoiceTelegram"></span>
+                    </div>
+                    <div class="invoice-info-item">
+                        <span class="invoice-info-label">📍 လိပ်စာ:</span>
+                        <span class="invoice-info-value" id="invoiceAddress"></span>
+                    </div>
+                    <div class="invoice-info-item">
+                        <span class="invoice-info-label">⏰ အချိန်:</span>
+                        <span class="invoice-info-value" id="invoiceTime"></span>
+                    </div>
+                    <div class="invoice-info-item" id="invoiceNoteSection" style="display: none;">
+                        <span class="invoice-info-label">📝 မှတ်ချက်:</span>
+                        <span class="invoice-info-value" id="invoiceNote"></span>
+                    </div>
+                </div>
+
+                <div class="invoice-items">
+                    <h3>🍽️ မှာယူထားသောပစ္စည်းများ</h3>
+                    <div id="invoiceItemsList"></div>
+                </div>
+
+                <div class="invoice-total">
+                    <div style="font-size: 18px; margin-bottom: 10px; font-weight: 700;">စုစုပေါင်းငွေ</div>
+                    <div class="invoice-total-amount" id="invoiceTotalAmount"></div>
+                </div>
+
+                <div class="invoice-footer">
+                    <p><strong id="invoiceRestaurantName" style="font-size: 18px;"></strong></p>
+                    <p id="invoiceRestaurantAddress" style="margin-top: 5px;"></p>
+                    <p style="margin-top: 5px;">📞 <span id="invoiceRestaurantPhone"></span></p>
+                    <p style="margin-top: 20px; font-weight: 700;">ကျွန်ုပ်တို့ကို အားထားပေးသည့်အတွက် ကျေးဇူးတင်ပါသည် 🙏</p>
+                </div>
+
+                <div class="invoice-actions">
+                    <button class="invoice-btn invoice-btn-primary" onclick="printInvoice()">🖨️ ပုံနှိပ်ရန်</button>
+                    <button class="invoice-btn invoice-btn-secondary" onclick="closeInvoice()">✓ ပြီးစီးပါပြီ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://my-json-server.typicode.com/harbor-cellars/db.json';
+
+        async function fetchFromAPI() {
+            try {
+                const response = await fetch(API_BASE);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching:', error);
+                return null;
+            }
+        }
+
+        const SharedStorage = {
+            getMenu: () => {
+                const data = sessionStorage.getItem('restaurantMenuData');
+                return data ? JSON.parse(data) : {};
+            },
+            setMenu: (data) => sessionStorage.setItem('restaurantMenuData', JSON.stringify(data)),
+            getOrders: () => {
+                const data = sessionStorage.getItem('restaurantOrdersData');
+                return data ? JSON.parse(data) : [];
+            },
+            setOrders: (data) => sessionStorage.setItem('restaurantOrdersData', JSON.stringify(data)),
+            getSettings: () => {
+                const data = sessionStorage.getItem('restaurantSettingsData');
+                return data ? JSON.parse(data) : {};
+            },
+            setSettings: (data) => sessionStorage.setItem('restaurantSettingsData', JSON.stringify(data))
+        };
+
+        let menuData = SharedStorage.getMenu();
+        let blogPosts = [];
+        let cart = [];
+        let currentFilter = 'all';
+        let settings = SharedStorage.getSettings();
+
+        async function initApp() {
+            const apiData = await fetchFromAPI();
+            
+            if (apiData) {
+                menuData = apiData.menu || {};
+                blogPosts = Object.values(apiData.blog || {});
+                settings = apiData.settings || settings;
+                
+                SharedStorage.setMenu(menuData);
+                SharedStorage.setSettings(settings);
+            }
+            
+            updateDisplaySettings();
+            renderMenu();
+            renderBlog();
+        }
+
+        function renderMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            const items = Object.values(menuData).filter(item => 
+                currentFilter === 'all' || item.category === currentFilter
+            );
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                const imageStyle = item.image ? `background-image: url('${item.image}');` : '';
+                
+                card.innerHTML = `
+                    <div class="menu-card-image" style="${imageStyle}"></div>
+                    <div class="menu-card-content">
+                        <div class="menu-card-name">${item.name}</div>
+                        <div class="menu-card-description">${item.description}</div>
+                        <div class="menu-card-footer">
+                            <div class="menu-card-price">${item.price}¥</div>
+                            <button class="add-to-cart-btn" onclick="addToCart('${item.id}')">+ ထည့်မည်</button>
+                        </div>
+                    </div>
+                `;
+                menuGrid.appendChild(card);
+            });
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMenu();
+        }
+
+        function addToCart(itemId) {
+            const item = menuData[itemId];
+            if (!item) return;
+
+            const existingItem = cart.find(i => i.id === itemId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            const count = document.getElementById('cartCount');
+            const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            count.textContent = total;
+            badge.classList.toggle('empty', total === 0);
+        }
+
+        function openCart() {
+            document.getElementById('cartModal').classList.add('active');
+            renderCartItems();
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItems');
+            const summary = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="cart-empty">🛒 အော်ဒါမရှိသေးပါ<br>မီနူးမှ ရွေးချယ်ပါ</div>';
+                summary.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                const imageStyle = item.image ? `background-image: url('${item.image}');` : '';
+                
+                cartItem.innerHTML = `
+                    <div class="cart-item-image" style="${imageStyle}"></div>
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price}¥ × ${item.quantity} = ${itemTotal}¥</div>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn" onclick="decreaseQuantity(${index})">-</button>
+                            <span class="qty-display">${item.quantity}</span>
+                            <button class="qty-btn" onclick="increaseQuantity(${index})">+</button>
+                            <button class="remove-item-btn" onclick="removeFromCart(${index})">🗑️ ဖျက်</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(cartItem);
+            });
+            
+            document.getElementById('cartTotal').textContent = total + '¥';
+            summary.style.display = 'block';
+        }
+
+        function increaseQuantity(index) {
+            cart[index].quantity++;
+            updateCartBadge();
+            renderCartItems();
+        }
+
+        function decreaseQuantity(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity--;
+                updateCartBadge();
+                renderCartItems();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartBadge();
+            renderCartItems();
+        }
+
+        function showCheckoutForm() {
+            if (cart.length === 0) return;
+            closeCart();
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        function confirmOrder() {
+            const telegram = document.getElementById('checkoutTelegram').value.trim();
+            const address = document.getElementById('checkoutAddress').value.trim();
+            const time = document.getElementById('checkoutTime').value;
+            const note = document.getElementById('checkoutNote').value.trim();
+            
+            if (!telegram || !address || !time) {
+                alert('ကျေးဇူးပြု၍ လိုအပ်သော အချက်အလက်များကို အပြည့်အစုံ ဖြည့်သွင်းပါ');
+                return;
+            }
+            
+            const orderData = {
+                id: 'ORD-' + Date.now(),
+                telegram,
+                address,
+                time,
+                note,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                date: new Date().toISOString(),
+                status: 'pending'
+            };
+            
+            const orders = SharedStorage.getOrders();
+            orders.unshift(orderData);
+            SharedStorage.setOrders(orders);
+            
+            closeCheckout();
+            showInvoice(orderData);
+        }
+
+        function showInvoice(orderData) {
+            document.getElementById('invoiceDate').textContent = new Date().toLocaleString('my-MM', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('invoiceTelegram').textContent = orderData.telegram;
+            document.getElementById('invoiceAddress').textContent = orderData.address;
+            document.getElementById('invoiceTime').textContent = orderData.time;
+            
+            if (orderData.note) {
+                document.getElementById('invoiceNote').textContent = orderData.note;
+                document.getElementById('invoiceNoteSection').style.display = 'flex';
+            } else {
+                document.getElementById('invoiceNoteSection').style.display = 'none';
+            }
+            
+            const itemsList = document.getElementById('invoiceItemsList');
+            itemsList.innerHTML = '';
+            
+            orderData.items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'invoice-item';
+                itemDiv.innerHTML = `
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; color: #1a1a2e; margin-bottom: 5px;">${item.name}</div>
+                        <div style="color: #666; font-size: 14px;">${item.quantity} × ${item.price}¥</div>
+                    </div>
+                    <div style="font-weight: 800; color: #ff6b6b; font-size: 18px;">${item.price * item.quantity}¥</div>
+                `;
+                itemsList.appendChild(itemDiv);
+            });
+            
+            document.getElementById('invoiceTotalAmount').textContent = orderData.total + '¥';
+            document.getElementById('invoiceRestaurantName').textContent = settings.name || 'ကြေးမုံရတနာ';
+            document.getElementById('invoiceRestaurantAddress').textContent = settings.address || '';
+            document.getElementById('invoiceRestaurantPhone').textContent = settings.phone || '';
+            
+            document.getElementById('invoiceModal').classList.add('active');
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function closeInvoice() {
+            document.getElementById('invoiceModal').classList.remove('active');
+            cart = [];
+            updateCartBadge();
+            document.getElementById('checkoutTelegram').value = '';
+            document.getElementById('checkoutAddress').value = '';
+            document.getElementById('checkoutTime').value = '';
+            document.getElementById('checkoutNote').value = '';
+        }
+
+        function updateDisplaySettings() {
+            document.getElementById('restaurantName').textContent = settings.name || 'ကြေးမုံရတနာ';
+            document.getElementById('restaurantTagline').textContent = settings.tagline || 'အရသာရှိသော အလွန်ကောင်းမွန်သည့် ချက်ပြုတ်မှုများ';
+            document.getElementById('displayName').textContent = settings.name || 'ကြေးမုံရတနာ';
+            document.getElementById('displayOwner').textContent = 'ပိုင်ခွင့်သူ: ' + (settings.owner || 'အစ်ကို');
+            document.getElementById('displayAddress').textContent = settings.address || 'လူအဆင်ပြေ အလယ်ဗဟို';
+            document.getElementById('displayPhone').textContent = settings.phone || '09-123456789';
+            document.getElementById('displayTelegram').textContent = settings.telegram || '@restaurant_mm';
+            document.getElementById('displayFacebook').textContent = settings.facebook || 'facebook.com/restaurant';
+        }
+
+        function renderBlog() {
+            const blogGrid = document.getElementById('blogGrid');
+            blogGrid.innerHTML = '';
+            
+            if (blogPosts.length === 0) {
+                blogGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: white; font-size: 18px; padding: 60px 20px;">📰 သတင်းများ မကြာမီ ထည့်သွင်းပါမည်</div>';
+                return;
+            }
+            
+            blogPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'blog-card';
+                const imageStyle = post.image ? `background-image: url('${post.image}');` : '';
+                
+                card.innerHTML = `
+                    <div class="blog-image" style="${imageStyle}"></div>
+                    <div class="blog-content">
+                        <div class="blog-date">${post.date}</div>
+                        <div class="blog-title">${post.title}</div>
+                        <div class="blog-excerpt">${post.excerpt}</div>
+                    </div>
+                `;
+                blogGrid.appendChild(card);
+            });
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            document.getElementById(pageName + 'Page').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openLink(type) {
+            const url = type === 'telegram' 
+                ? 'https://t.me/' + (settings.telegram || '@restaurant_mm').replace('@', '')
+                : 'https://' + (settings.facebook || 'facebook.com/restaurant');
+            window.open(url, '_blank');
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
